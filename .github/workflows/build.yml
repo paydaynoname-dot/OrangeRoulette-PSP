@@ -1,0 +1,35 @@
+name: Build Orange Roulette PSP
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: pspdev/pspdev:latest
+
+    steps:
+      - name: Download project
+        uses: actions/checkout@v4
+
+      - name: Build PSP application
+        run: make
+
+      - name: Prepare archive
+        run: |
+          mkdir -p output/OrangeRoulette
+          cp EBOOT.PBP output/OrangeRoulette/EBOOT.PBP
+          cp README_RU.txt output/OrangeRoulette/README_RU.txt
+          cd output
+          zip -r OrangeRoulette-PPSSPP.zip OrangeRoulette
+
+      - name: Upload PSP build
+        uses: actions/upload-artifact@v4
+        with:
+          name: OrangeRoulette-EBOOT
+          path: output/OrangeRoulette-PPSSPP.zip
+          if-no-files-found: error
